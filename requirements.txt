@@ -1,0 +1,3 @@
+# oauth-app-consent-auditor uses only the Python 3 standard library.
+# No third-party dependencies are required.
+# The test suite (day 3) needs pytest:  pip install pytest
