@@ -52,23 +52,45 @@ Input JSON shape:
 The exit code is `1` when high-risk (critical or high tier) grants are
 found and `0` otherwise, so the report can gate a review workflow.
 
-## What it reports (day 1)
+Machine-readable output is available with `--json`:
+
+```bash
+python3 run.py --json samples/grants-sample.json > report.json
+```
+
+## Features
+
+- **Risk scoring** — every grant gets a 0–100 score and a tier:
+  critical ≥ 80, high ≥ 55, medium ≥ 30, low ≥ 10, otherwise ok.
+- **Permission-risk weights** — Application permissions count at full
+  weight, Delegated at half (rounded up); tenant-wide write
+  permissions such as `Directory.ReadWrite.All` weigh 25, broad
+  data-write permissions such as `Mail.ReadWrite` weigh 15, broad
+  reads weigh 8, and sign-in scopes such as `User.Read` weigh 3.
+  Unknown permissions weigh 5 and are flagged for manual review.
+- **Publisher verification** — verified vs unverified publisher
+  breakdown, with unverified high-risk apps called out separately.
+- **Consent-type breakdown** — admin vs user consent totals, tier
+  counts, and broad admin-consent grants per type.
+- **Per-permission analysis** — how often each permission appears,
+  split by Application vs Delegated, sorted by weight.
+- **Risky combinations** — e.g. directory write + application write,
+  or mailbox read/write + send, each add 15 points.
+- **JSON output** (`--json`) with the full summary, risk scores,
+  remediation list, and all three breakdowns for piping into other
+  tools.
+
+## What it reports
 
 - Headline counts: apps analyzed, high-risk grants, unverified
   publishers, admin vs user consent, broad admin-consent grants
 - Risk-tier counts (critical / high / medium / low / ok)
 - High-risk grants with score and the reasons behind it
+- Publisher verification: verified/unverified counts, unverified apps,
+  unverified high-risk apps
+- Consent-type breakdown with per-type tier counts
+- Per-permission analysis across the tenant
 - A prioritized remediation list (highest score first)
-
-Risk scoring is a documented heuristic for the sample dataset:
-Application permissions count at full weight, Delegated at half
-(rounded up); tenant-wide write permissions such as
-`Directory.ReadWrite.All` weigh 25, broad data-write permissions such
-as `Mail.ReadWrite` weigh 15, broad reads weigh 8, and sign-in scopes
-such as `User.Read` weigh 3. Unverified publishers add 15 points,
-admin consent adds 10, and each risky permission combination (e.g.
-directory write + application write) adds 15. Scores are capped at
-100: critical ≥ 80, high ≥ 55, medium ≥ 30, low ≥ 10, otherwise ok.
 
 "Broad admin consent" here means an admin-consented grant carrying any
 Application permission or three or more permissions. A real deployment
@@ -78,19 +100,18 @@ appetite.
 ## Layout
 
 ```
-run.py                  # CLI: python3 run.py <grants.json>
+run.py                  # CLI: python3 run.py [--json] <grants.json>
 consent/
   __init__.py
   loader.py             # JSON loading into stable grant dicts
   scoring.py            # permission-risk weights, tiers, remediation ordering
-  report.py             # plain-text report rendering
+  analysis.py           # publisher, consent-type, per-permission breakdowns
+  report.py             # plain-text and JSON report rendering
 samples/
   grants-sample.json    # 15 fictional apps, 2 critical / 4 high risk
 ```
 
 ## Roadmap
 
-- **Day 2:** publisher-verification checks, consent-type breakdown,
-  per-permission analysis, and JSON output (`--json`).
 - **Day 3:** pytest unit tests, usage docs, and a sample remediation
   playbook.
