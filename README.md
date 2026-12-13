@@ -97,6 +97,19 @@ Application permission or three or more permissions. A real deployment
 would tune the weights and thresholds to the tenant's own risk
 appetite.
 
+## Try it
+
+```bash
+python3 run.py samples/grants-sample.json        # text report + risk scores
+python3 run.py --json samples/grants-sample.json # JSON report
+python3 -m pytest tests/ -v                      # unit tests
+```
+
+See [docs/USAGE.md](docs/USAGE.md) for the input format, risk-scoring
+ladder, and permission-weight table, and
+[examples/remediation-playbook.md](examples/remediation-playbook.md) for
+a sample remediation workflow.
+
 ## Layout
 
 ```
@@ -109,9 +122,7 @@ consent/
   report.py             # plain-text and JSON report rendering
 samples/
   grants-sample.json    # 15 fictional apps, 2 critical / 4 high risk
+tests/                  # pytest unit tests
+docs/USAGE.md           # full usage guide
+examples/               # sample remediation playbook
 ```
-
-## Roadmap
-
-- **Day 3:** pytest unit tests, usage docs, and a sample remediation
-  playbook.
